@@ -74,7 +74,7 @@ Gemini scores each posting against `profile.json` and gives a one-line reason. I
 9. For the daily schedule, push to GitHub and add the secrets `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, plus the variable `GEMINI_MODEL`. `.github/workflows/daily.yml` then runs every day, and the Run workflow button lets you test it. Until the three secrets are set and `candidate.summary` is filled in, the daily job runs the tests and skips the send with a notice instead of failing.
 10. To use n8n instead, import the workflow JSON, create the credentials "Gemini API key" (Header Auth, name `x-goog-api-key`) and "Telegram bot", set your chat id in the last node, edit the profile in the "Normalize and dedupe" node, and activate it.
 
-Tests run with `python -m unittest discover -s tests`. The `tests` workflow in GitHub Actions runs the same command on every push.
+Tests run with `python -m unittest discover -s tests`. The `tests` workflow in GitHub Actions runs `ruff check .` and the same command on every push.
 
 ## Sources
 
@@ -97,7 +97,7 @@ To add a source, write a fetcher in `sources.py` and add an entry to `profile.js
 - I have not made a live Gemini call or a real Telegram or email send yet, because I haven't set up the key and bot. The tests cover the parts around them with fakes.
 - The Actions schedule has not sent a live digest yet. The secrets are not set, so each daily run only runs the tests and skips the send.
 - The scores in the dry run are values I wrote by hand, and the postings are made up.
-- The default model `gemini-2.5-flash` is unverified against my key. The Gemini docs I read list it as a stable model, but newer Flash models exist and names change. If a call fails with a 404, set `GEMINI_MODEL` to a current one.
+- There is no built-in default model: `llm.py` stops if `GEMINI_MODEL` is unset. `.env.example` suggests `gemini-2.5-flash`, which is unverified against my key. The Gemini docs I read list it as a stable model, but newer Flash models exist and names change. If a call fails with a 404, set `GEMINI_MODEL` to a current one.
 - Scores are only as good as the profile text and the first 600 characters of each posting.
 - n8n remembers seen postings only while the workflow is active. The Python version keeps them in `state/seen.json` and the Action commits that file back.
 
