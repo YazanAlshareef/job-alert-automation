@@ -1,0 +1,3 @@
+[lint]
+# pyflakes plus the basic pycodestyle errors
+select = ["E4", "E7", "E9", "F"]
