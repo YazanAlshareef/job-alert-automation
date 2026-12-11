@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import digest  # noqa: E402
+import requests  # noqa: E402
 import llm  # noqa: E402
 import scorer  # noqa: E402
 import sources  # noqa: E402
@@ -89,6 +90,39 @@ class TestScorer(unittest.TestCase):
             return r
         with mock.patch.object(scorer, "BATCH", 1), mock.patch.object(llm, "generate_json", fake):
             self.assertEqual(scorer.score([a, b], {}), {b["id"]: {"score": 7, "reason": "ok"}})
+
+    def test_failed_call_skips_that_batch_only(self):
+        a, b = job("http://a", title="A"), job("http://b", title="B")
+        replies = [RuntimeError("Gemini HTTP 503: busy"), [{"id": b["id"], "score": 7, "reason": "ok"}]]
+
+        def fake(prompt):
+            r = replies.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        with mock.patch.object(scorer, "BATCH", 1), mock.patch.object(llm, "generate_json", fake):
+            self.assertEqual(scorer.score([a, b], {}), {b["id"]: {"score": 7, "reason": "ok"}})
+
+    def test_network_error_skips_that_batch_only(self):
+        a, b = job("http://a", title="A"), job("http://b", title="B")
+        replies = [[{"id": a["id"], "score": 7, "reason": "ok"}], requests.ConnectionError("reset")]
+
+        def fake(prompt):
+            r = replies.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+        with mock.patch.object(scorer, "BATCH", 1), mock.patch.object(llm, "generate_json", fake):
+            self.assertEqual(scorer.score([a, b], {}), {a["id"]: {"score": 7, "reason": "ok"}})
+
+    def test_every_call_failing_raises(self):
+        a, b = job("http://a", title="A"), job("http://b", title="B")
+
+        def fake(prompt):
+            raise RuntimeError("Gemini HTTP 403: bad key")
+        with mock.patch.object(scorer, "BATCH", 1), mock.patch.object(llm, "generate_json", fake):
+            with self.assertRaisesRegex(RuntimeError, "403"):
+                scorer.score([a, b], {})
 
     def test_parse_clamps_and_ignores_bad_rows(self):
         a = job("http://a")
