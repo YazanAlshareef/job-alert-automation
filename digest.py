@@ -61,7 +61,8 @@ def send(text):
             fn(text)
             sent.append(name)
         except Exception as e:  # noqa: BLE001 - one channel failing must not stop the others
-            failed.append(f"{name}: {type(e).__name__}: {e}")
+            # type only: SMTP errors can quote addresses, and the log of a public repo's run is public
+            failed.append(f"{name}: {type(e).__name__}")
     if not sent:
         raise RuntimeError("Every channel failed: " + "; ".join(failed))
     return sent, failed

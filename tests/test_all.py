@@ -137,7 +137,7 @@ class TestDigest(unittest.TestCase):
             sent, failed = digest.send("x")
         email.assert_called_once_with("x")
         self.assertEqual(sent, ["email"])
-        self.assertEqual(failed, ["telegram: RuntimeError: Telegram HTTP 500"])
+        self.assertEqual(failed, ["telegram: RuntimeError"])
 
     def test_every_channel_failing_raises(self):
         env = {"TELEGRAM_BOT_TOKEN": "t", "TELEGRAM_CHAT_ID": "1", "SMTP_HOST": "h", "EMAIL_TO": "e"}
@@ -186,6 +186,23 @@ class TestSeenState(unittest.TestCase):
                 main.run(args)
             self.assertEqual(cm.exception.code, 1)
             self.assertEqual(json.loads((Path(d) / "seen.json").read_text(encoding="utf-8")), [a["id"]])
+
+
+    def test_total_send_failure_marks_nothing_seen(self):
+        import argparse
+        import main
+        a = job("http://a", title="A")
+        args = argparse.Namespace(dry_run=False, send=True, save_seen=False, profile="unused.json")
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(main, "SEEN", Path(d) / "seen.json"), \
+                mock.patch.object(main, "load", side_effect=lambda p, default: [] if p == main.SEEN else {"candidate": {"summary": "x"}, "sources": []}), \
+                mock.patch("main.sources.fetch_all", return_value=([a], [])), \
+                mock.patch("main.scorer.prefilter", side_effect=lambda jobs, profile: jobs), \
+                mock.patch("main.scorer.score", return_value={a["id"]: {"score": 8, "reason": "r"}}), \
+                mock.patch("main.digest.send", side_effect=RuntimeError("Every channel failed")):
+            with self.assertRaises(RuntimeError):
+                main.run(args)
+            self.assertFalse((Path(d) / "seen.json").exists())
 
 
 class TestProfileGuard(unittest.TestCase):
