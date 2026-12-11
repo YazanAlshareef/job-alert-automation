@@ -21,21 +21,35 @@ def make(source, title, company, url, location, description):
             "url": url, "location": clean(location, 100), "description": clean(description)}
 
 
+def build(source, rows, pick):
+    """make() each row; skip a row with missing or malformed fields instead of failing the whole source."""
+    out = []
+    for j in rows:
+        try:
+            title, company, url, location, description = pick(j)
+            if not url:  # an empty url would hash to the same id for every such item
+                continue
+            out.append(make(source, title, company, url, location, description))
+        except (KeyError, TypeError, AttributeError):
+            continue
+    return out
+
+
 def remotive(cfg):
     # Remotive terms: link back to the job url, do not repost elsewhere, call it a few times a day at most.
     r = requests.get("https://remotive.com/api/remote-jobs",
                      params={"category": cfg.get("category", "data"), "limit": cfg.get("limit", 50)},
                      headers={"User-Agent": UA}, timeout=TIMEOUT)
     r.raise_for_status()
-    return [make("remotive", j["title"], j["company_name"], j["url"],
-                 j.get("candidate_required_location", ""), j["description"]) for j in r.json()["jobs"]]
+    return build("remotive", r.json()["jobs"], lambda j: (
+        j["title"], j["company_name"], j["url"], j.get("candidate_required_location", ""), j["description"]))
 
 
 def arbeitnow(cfg):
     r = requests.get("https://www.arbeitnow.com/api/job-board-api", headers={"User-Agent": UA}, timeout=TIMEOUT)
     r.raise_for_status()
-    return [make("arbeitnow", j["title"], j["company_name"], j["url"], j.get("location", ""), j["description"])
-            for j in r.json()["data"][: cfg.get("limit", 100)]]
+    return build("arbeitnow", r.json()["data"][: cfg.get("limit", 100)], lambda j: (
+        j["title"], j["company_name"], j["url"], j.get("location", ""), j["description"]))
 
 
 def rss(cfg):
