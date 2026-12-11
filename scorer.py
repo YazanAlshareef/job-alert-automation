@@ -3,6 +3,8 @@ import json
 import re
 import sys
 
+import requests
+
 import llm
 
 BATCH = 15
@@ -40,11 +42,20 @@ def parse(result, batch):
 
 
 def score(jobs, profile):
-    scores = {}
+    """Score in batches. A failed batch is skipped (its postings are not marked seen, so the next run
+    scores them again). If every model call fails, the last error is raised: a bad key or an outage
+    must fail the run, not look like a day with no matches."""
+    scores, batches, failed, last = {}, 0, 0, None
     for i in range(0, len(jobs), BATCH):
         batch = jobs[i:i + BATCH]
+        batches += 1
         try:
             scores.update(parse(llm.generate_json(prompt_for(batch, profile)), batch))
         except (KeyError, IndexError, TypeError, ValueError) as e:  # blocked or empty reply, or not JSON
             print(f"warning: skipped a batch of {len(batch)}: bad model reply ({type(e).__name__})", file=sys.stderr)
+        except (RuntimeError, requests.RequestException) as e:  # HTTP error after retries, or network error
+            failed, last = failed + 1, e
+            print(f"warning: skipped a batch of {len(batch)}: model call failed ({type(e).__name__})", file=sys.stderr)
+    if failed and failed == batches:
+        raise last
     return scores
