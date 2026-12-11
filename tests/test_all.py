@@ -73,6 +73,17 @@ class TestScorer(unittest.TestCase):
         keep, drop = job("http://k", desc="We use AI daily"), job("http://d", desc="send an email")
         self.assertEqual(scorer.prefilter([keep, drop], profile), [keep])
 
+    def test_prefilter_plurals_and_hyphens(self):
+        profile = {"keywords": ["intern", "entry level", "data analyst"]}
+        keep = [job("http://1", title="Summer Interns", desc=""), job("http://2", title="Entry-Level Engineer", desc=""),
+                job("http://3", title="Data Analysts wanted", desc=""), job("http://4", title="Data  analyst", desc="")]
+        drop = [job("http://5", title="Internal tools", desc=""), job("http://6", title="Analyst, data team", desc="")]
+        self.assertEqual(scorer.prefilter(keep + drop, profile), keep)
+
+    def test_prefilter_hyphenated_keyword_matches_space(self):
+        j = job("http://e", title="Entry level role", desc="")
+        self.assertEqual(scorer.prefilter([j], {"keywords": ["entry-level"]}), [j])
+
     def test_internship_passes_profile_keywords(self):
         profile = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
         j = job("http://i", title="Data Internship", desc="")

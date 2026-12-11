@@ -9,10 +9,13 @@ BATCH = 15
 
 
 def prefilter(jobs, profile):
-    kws = profile.get("keywords", [])
+    kws = [k for k in profile.get("keywords", []) if k.strip()]
     if not kws:
         return jobs
-    pat = re.compile(r"\b(" + "|".join(re.escape(k) for k in kws) + r")\b", re.I)  # whole words: "AI" must not match "email"
+    # whole words ("AI" must not match "email"), an optional plural s ("interns"), and a space or
+    # hyphen between words ("entry level" matches "entry-level")
+    alts = (r"[\s-]+".join(re.escape(w) for w in re.split(r"[\s-]+", k.strip())) for k in kws)
+    pat = re.compile(r"\b(?:" + "|".join(alts) + r")s?\b", re.I)
     return [j for j in jobs if pat.search(j["title"] + " " + j["description"])]
 
 
