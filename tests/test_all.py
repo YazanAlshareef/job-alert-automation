@@ -46,6 +46,18 @@ class TestEdgeCases(unittest.TestCase):
             jobs = sources.rss({"url": "http://feed"})
         self.assertEqual([j["url"] for j in jobs], ["http://ok"])
 
+    def test_bad_api_item_is_skipped_not_whole_source(self):
+        good = {"title": "Data Intern", "company_name": "A", "url": "http://ok", "description": "d"}
+        rows = [good, {"title": "No url", "company_name": "B", "description": "d"},
+                {"title": "Empty url", "company_name": "C", "url": "", "description": "d"},
+                {"title": None, "company_name": "D", "url": "http://none-title", "description": None},
+                "not a dict"]
+        resp = mock.Mock(raise_for_status=lambda: None)
+        resp.json.return_value = {"jobs": rows, "data": rows}
+        with mock.patch.object(sources.requests, "get", return_value=resp):
+            self.assertEqual([j["url"] for j in sources.remotive({})], ["http://ok", "http://none-title"])
+            self.assertEqual([j["url"] for j in sources.arbeitnow({})], ["http://ok", "http://none-title"])
+
     def test_corrupt_state_file_is_ignored(self):
         import tempfile
         import main
