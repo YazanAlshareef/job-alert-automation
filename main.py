@@ -47,15 +47,20 @@ def run(args):
         print(f"warning: {e}", file=sys.stderr)
     if args.dry_run:
         return
+    failed = []
     if args.send and not ranked:
         print("(nothing above min_score: no message sent)")
     elif args.send:
-        print("sent via:", ", ".join(digest.send(text)))
+        sent, failed = digest.send(text)  # raises if no channel worked, so nothing is marked seen
+        print("sent via:", ", ".join(sent))
     else:
         print("(not sent: add --send)")
     if args.send or args.save_seen:  # only mark seen once the digest really went out
         SEEN.parent.mkdir(exist_ok=True)
         SEEN.write_text(json.dumps((seen + [j["id"] for j in jobs if j["id"] in scores])[-SEEN_MAX:]), encoding="utf-8")
+    if failed:  # seen is saved first: a retry would resend to the channel that worked
+        print("send failed:", "; ".join(failed), file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

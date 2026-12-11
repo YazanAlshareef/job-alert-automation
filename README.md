@@ -50,6 +50,8 @@ flowchart LR
 
 There are two versions of the same flow. The Python one (`main.py`) runs on a GitHub Actions cron and needs no server. The n8n one (`n8n/job-alert.workflow.json`) shows the same steps as nodes. I only checked that the n8n file imports. I have not run it end to end in n8n.
 
+If both Telegram and email are set, `--send` tries both. If one works and the other fails, the postings are still marked seen and the run exits with an error, so the failed channel misses that day's digest rather than the working one getting it twice.
+
 ## How Gemini is used
 
 Gemini scores each posting against `profile.json` and gives a one-line reason. I read the sources' terms and checked the output myself.

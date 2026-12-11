@@ -28,11 +28,12 @@ sequenceDiagram
     alt ranked is empty
         M->>M: print "no message sent"
     else ranked has rows
-        M->>D: send(text)
-        D-->>M: channels used
+        M->>D: send(text): tries every configured channel
+        D-->>M: channels sent, channels failed (raises if none sent: nothing marked seen)
     end
     M->>M: write state/seen.json
-    A->>A: commit state/seen.json
+    M->>M: exit 1 if any channel failed
+    A->>A: commit state/seen.json (also after exit 1)
 ```
 
 Sources: [main.py](../../main.py), [scorer.py](../../scorer.py), [daily.yml](../../.github/workflows/daily.yml)
