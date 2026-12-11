@@ -46,14 +46,22 @@ def send_email(text):
 
 
 def send(text):
-    """Send to every channel that has env set. Returns the channels used."""
-    used = []
+    """Try every channel that has env set, even if an earlier one fails.
+    Returns (sent, failed). Raises only if nothing could be sent."""
+    channels = []
     if os.environ.get("TELEGRAM_BOT_TOKEN") and os.environ.get("TELEGRAM_CHAT_ID"):
-        send_telegram(text)
-        used.append("telegram")
+        channels.append(("telegram", send_telegram))
     if os.environ.get("SMTP_HOST") and os.environ.get("EMAIL_TO"):
-        send_email(text)
-        used.append("email")
-    if not used:
+        channels.append(("email", send_email))
+    if not channels:
         raise RuntimeError("No channel configured: set Telegram or SMTP vars in .env.local")
-    return used
+    sent, failed = [], []
+    for name, fn in channels:
+        try:
+            fn(text)
+            sent.append(name)
+        except Exception as e:  # noqa: BLE001 - one channel failing must not stop the others
+            failed.append(f"{name}: {type(e).__name__}: {e}")
+    if not sent:
+        raise RuntimeError("Every channel failed: " + "; ".join(failed))
+    return sent, failed
