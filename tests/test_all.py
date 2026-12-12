@@ -47,6 +47,27 @@ class TestEdgeCases(unittest.TestCase):
             jobs = sources.rss({"url": "http://feed"})
         self.assertEqual([j["url"] for j in jobs], ["http://ok"])
 
+    def test_rss_splits_company_and_role_and_sends_user_agent(self):
+        xml = (b"<rss><channel><item><title>Acme: Data Intern</title><link>http://a</link>"
+               b"<region>EU</region></item><item><title>No company here</title><link>http://b</link></item>"
+               b"</channel></rss>")
+        resp = mock.Mock(content=xml, raise_for_status=lambda: None)
+        with mock.patch.object(sources.requests, "get", return_value=resp) as get:
+            jobs = sources.rss({"url": "http://feed", "name": "wwr"})
+        self.assertEqual([(j["source"], j["company"], j["title"], j["location"]) for j in jobs],
+                         [("wwr", "Acme", "Data Intern", "EU"), ("wwr", "", "No company here", "")])
+        self.assertEqual(get.call_args.kwargs["headers"], {"User-Agent": sources.UA})
+        self.assertEqual(get.call_args.kwargs["timeout"], sources.TIMEOUT)
+
+    def test_http_error_status_fails_the_source(self):
+        resp = mock.Mock()
+        resp.raise_for_status.side_effect = requests.HTTPError("503")
+        with mock.patch.object(sources.requests, "get", return_value=resp):
+            jobs, errors = sources.fetch_all([{"type": "arbeitnow"}])
+        self.assertEqual(jobs, [])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("HTTPError", errors[0])
+
     def test_bad_api_item_is_skipped_not_whole_source(self):
         good = {"title": "Data Intern", "company_name": "A", "url": "http://ok", "description": "d"}
         rows = [good, {"title": "No url", "company_name": "B", "description": "d"},
