@@ -39,3 +39,17 @@ Diagrams live on the `docs/diagrams` branch, in `docs/diagrams/` (bpmn.md, compo
 ### Status
 
 All branches are local. Nothing is pushed or merged. They await the owner's approval.
+
+## 2026-12-12, status update
+
+The three cycle 1 fixes above (temp profile in the placeholder test, seen.json records only scored postings, Telegram errors without the token) are on main.
+
+| Backlog item | Status |
+|---|---|
+| 1. One failed model batch aborted the run | Done in #7: a failed batch is skipped; the run fails only if every batch fails |
+| 2. Partial send failure | Done in #6: every channel is tried, seen.json is saved, then the run exits 1 |
+| 3. n8n workflow marks postings seen too early | Open: cannot be tested here |
+| 4. One malformed item dropped a whole source | Done in #5 |
+| 5. Prefilter missed plurals and hyphenated forms | Done in #8 |
+
+Also since cycle 1: the daily job skips the send until secrets and the profile are set (#1), ruff in CI (#2).
