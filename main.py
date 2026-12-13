@@ -1,5 +1,6 @@
 """Daily job alert. `python main.py --dry-run` prints a digest from cached fixtures, sends nothing."""
 import argparse
+import io
 import json
 import sys
 from pathlib import Path
@@ -64,7 +65,8 @@ def run(args):
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
+    if isinstance(sys.stdout, io.TextIOWrapper):  # Windows consoles default to cp1252
+        sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser()
     p.add_argument("--dry-run", action="store_true", help="use cached fixtures, no network, no send")
     p.add_argument("--send", action="store_true", help="really send to the channels in .env.local")

@@ -48,7 +48,9 @@ def score(jobs, profile):
     """Score in batches. A failed batch is skipped (its postings are not marked seen, so the next run
     scores them again). If every model call fails, the last error is raised: a bad key or an outage
     must fail the run, not look like a day with no matches."""
-    scores, batches, failed, last = {}, 0, 0, None
+    scores: dict[str, dict] = {}
+    batches, failed = 0, 0
+    last: Exception | None = None
     for i in range(0, len(jobs), BATCH):
         batch = jobs[i:i + BATCH]
         batches += 1
@@ -59,6 +61,6 @@ def score(jobs, profile):
         except (RuntimeError, requests.RequestException) as e:  # HTTP error after retries, or network error
             failed, last = failed + 1, e
             print(f"warning: skipped a batch of {len(batch)}: model call failed ({type(e).__name__})", file=sys.stderr)
-    if failed and failed == batches:
+    if failed and failed == batches and last is not None:
         raise last
     return scores
