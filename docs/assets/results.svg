@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="What the daily digest looks like">
+<title>What the daily digest looks like</title>
+<defs>
+<radialGradient id="glow" cx="85%" cy="-10%" r="80%"><stop offset="0" stop-color="#f472b6" stop-opacity=".30"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow2" cx="0%" cy="110%" r="60%"><stop offset="0" stop-color="#f472b6" stop-opacity=".16"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient>
+<pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#ffffff" fill-opacity=".06"/></pattern>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<style>
+    text{font-family:ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif} .m{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace}
+    @media (prefers-reduced-motion: reduce){*{animation:none!important}}
+    
+.grow{transform-box:fill-box;transform-origin:left center;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.fade{animation:fade .9s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+    </style>
+<rect width="1200" height="630" fill="#0a0e1a"/>
+<rect width="1200" height="630" fill="url(#dots)"/>
+<rect width="1200" height="630" fill="url(#glow)"/>
+<rect width="1200" height="630" fill="url(#glow2)"/>
+<text x="60" y="62" class="m" font-size="18" fill="#f472b6" letter-spacing="1">YazanAlshareef / job-alert-automation</text>
+<text x="60" y="108" font-size="40" font-weight="700" fill="#eef1ff">What the daily digest looks like</text>
+<rect x="60" y="140" width="700" height="410" rx="18" fill="#121830" stroke="#26305a"/><text x="86" y="176" font-size="18" font-weight="700" fill="#eef1ff">Job digest 2026-11-15 - 4 match(es)</text><g class="fade" style="animation-delay:0.0s"><rect x="86" y="200" width="648" height="74" rx="12" fill="#281b2e" stroke="#f472b6" stroke-opacity=".5"/><rect x="100" y="214" width="62" height="44" rx="10" fill="#f472b6"/><text x="131" y="243" text-anchor="middle" font-size="19" font-weight="800" fill="#1a0a14">9/10</text><text x="178" y="231" font-size="15.5" font-weight="650" fill="#eef1ff">Junior Data Analyst - Northwind Example Co (Remote)</text><text x="178" y="255" font-size="14" fill="#97a1c7">Entry-level data role using SQL and Python, matches the profile.</text></g><g class="fade" style="animation-delay:0.18s"><rect x="86" y="286" width="648" height="74" rx="12" fill="#281b2e" stroke="#f472b6" stroke-opacity=".5"/><rect x="100" y="300" width="62" height="44" rx="10" fill="#f472b6"/><text x="131" y="329" text-anchor="middle" font-size="19" font-weight="800" fill="#1a0a14">8/10</text><text x="178" y="317" font-size="15.5" font-weight="650" fill="#eef1ff">Machine Learning Intern - Example Labs (Brisbane, Australia)</text><text x="178" y="341" font-size="14" fill="#97a1c7">ML internship in Python, good fit and nearby.</text></g><g class="fade" style="animation-delay:0.36s"><rect x="86" y="372" width="648" height="74" rx="12" fill="#281b2e" stroke="#f472b6" stroke-opacity=".5"/><rect x="100" y="386" width="62" height="44" rx="10" fill="#f472b6"/><text x="131" y="415" text-anchor="middle" font-size="19" font-weight="800" fill="#1a0a14">8/10</text><text x="178" y="403" font-size="15.5" font-weight="650" fill="#eef1ff">Data Engineering Intern - Sample Analytics Ltd (Remote)</text><text x="178" y="427" font-size="14" fill="#97a1c7">Data engineering internship, no experience needed.</text></g><g class="fade" style="animation-delay:0.54s"><rect x="86" y="458" width="648" height="74" rx="12" fill="#281b2e" stroke="#f472b6" stroke-opacity=".5"/><rect x="100" y="472" width="62" height="44" rx="10" fill="#f472b6"/><text x="131" y="501" text-anchor="middle" font-size="19" font-weight="800" fill="#1a0a14">7/10</text><text x="178" y="489" font-size="15.5" font-weight="650" fill="#eef1ff">AI Research Assistant - Fictional Institute (Remote)</text><text x="178" y="513" font-size="14" fill="#97a1c7">AI research support, part-time, fits a student.</text></g><text x="800" y="180" font-size="19" font-weight="650" fill="#eef1ff">What this is</text><text x="800" y="210" font-size="15.5" fill="#97a1c7">Output of python main.py --dry-run.</text><text x="800" y="238" font-size="15.5" fill="#97a1c7">Postings are made up (example.com).</text><text x="800" y="266" font-size="15.5" fill="#ffd84a">Scores are hand-written, not from Gemini.</text><text x="800" y="294" font-size="15.5" fill="#97a1c7"></text><text x="800" y="322" font-size="15.5" fill="#97a1c7">A live run needs your own profile,</text><text x="800" y="350" font-size="15.5" fill="#97a1c7">a Gemini key and a Telegram bot.</text>
+<line x1="60" y1="588" x2="1140" y2="588" stroke="#26305a" stroke-width="1"/>
+<text x="60" y="612" font-size="15" fill="#97a1c7">Dry-run output from the README, rendered as a message. Synthetic postings, hand-written scores.</text>
+</svg>
