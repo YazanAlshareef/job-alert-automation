@@ -27,6 +27,14 @@ Job digest 2026-11-15 - 4 match(es)
    https://example.com/jobs/6 (via sample)
 ```
 
+## At a glance
+
+![How job-alert-automation fits together (animated)](docs/assets/hero.svg)
+
+![The dry-run digest rendered as a message.](docs/assets/results.svg)
+
+*The dry-run digest rendered as a message. Made-up postings, hand-written scores. Both images are SVG; PNG copies are in `docs/assets/`.*
+
 ## Quick start
 
 ```bash
