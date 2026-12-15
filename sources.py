@@ -2,12 +2,15 @@
 import hashlib
 import html
 import re
-import xml.etree.ElementTree as ET
+import time
 
 import requests
+from defusedxml import ElementTree as ET
 
 UA = "job-alert-automation/0.1 (personal job digest; github.com/YazanAlshareef/job-alert-automation)"
 TIMEOUT = 20
+MAX_BYTES = 5_000_000  # a feed bigger than this is not a job list
+RETRY_STATUS = (429, 500, 502, 503, 504)
 
 
 def clean(text, limit=1200):
@@ -35,11 +38,23 @@ def build(source, rows, pick):
     return out
 
 
-def get(url, params=None):
-    """GET with our User-Agent and timeout; raises on an HTTP error status."""
-    r = requests.get(url, params=params, headers={"User-Agent": UA}, timeout=TIMEOUT)
-    r.raise_for_status()
-    return r
+def get(url, params=None, retries=3):
+    """GET with our User-Agent, timeout and size cap. Retries 429/5xx and network errors with backoff;
+    raises on an HTTP error status."""
+    for attempt in range(retries):
+        last = attempt == retries - 1
+        try:
+            r = requests.get(url, params=params, headers={"User-Agent": UA}, timeout=TIMEOUT)
+        except (requests.ConnectionError, requests.Timeout):
+            if last:
+                raise
+        else:
+            if r.status_code not in RETRY_STATUS or last:
+                r.raise_for_status()
+                if len(r.content) > MAX_BYTES:
+                    raise ValueError(f"response too large ({len(r.content)} bytes)")
+                return r
+        time.sleep(2 ** (attempt + 1))
 
 
 def remotive(cfg):

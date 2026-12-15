@@ -74,7 +74,7 @@ class TestEdgeCases(unittest.TestCase):
                 {"title": "Empty url", "company_name": "C", "url": "", "description": "d"},
                 {"title": None, "company_name": "D", "url": "http://none-title", "description": None},
                 "not a dict"]
-        resp = mock.Mock(raise_for_status=lambda: None)
+        resp = mock.Mock(raise_for_status=lambda: None, status_code=200, content=b"{}")
         resp.json.return_value = {"jobs": rows, "data": rows}
         with mock.patch.object(sources.requests, "get", return_value=resp):
             self.assertEqual([j["url"] for j in sources.remotive({})], ["http://ok", "http://none-title"])
@@ -87,6 +87,57 @@ class TestEdgeCases(unittest.TestCase):
             p = Path(d) / "seen.json"
             p.write_text('["abc", ', encoding="utf-8")
             self.assertEqual(main.load(p, []), [])
+
+
+class TestGetRetries(unittest.TestCase):
+    def resp(self, status, content=b"x"):
+        r = mock.Mock(status_code=status, content=content)
+        r.raise_for_status.side_effect = None if status < 400 else requests.HTTPError(str(status))
+        return r
+
+    def test_retries_503_then_succeeds(self):
+        with mock.patch.object(sources.requests, "get", side_effect=[self.resp(503), self.resp(200)]) as g, \
+                mock.patch.object(sources.time, "sleep"):
+            self.assertEqual(sources.get("http://x").status_code, 200)
+        self.assertEqual(g.call_count, 2)
+
+    def test_retries_network_error_then_raises(self):
+        with mock.patch.object(sources.requests, "get", side_effect=requests.ConnectionError()) as g, \
+                mock.patch.object(sources.time, "sleep"):
+            with self.assertRaises(requests.ConnectionError):
+                sources.get("http://x")
+        self.assertEqual(g.call_count, 3)
+
+    def test_404_is_not_retried(self):
+        with mock.patch.object(sources.requests, "get", return_value=self.resp(404)) as g:
+            with self.assertRaises(requests.HTTPError):
+                sources.get("http://x")
+        self.assertEqual(g.call_count, 1)
+
+    def test_oversized_response_is_refused(self):
+        big = self.resp(200, b"x" * (sources.MAX_BYTES + 1))
+        with mock.patch.object(sources.requests, "get", return_value=big):
+            with self.assertRaises(ValueError):
+                sources.get("http://x")
+
+    def test_rss_entity_bomb_is_refused(self):
+        bomb = b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;&a;">]><rss><channel><item><title>&b;</title></item></channel></rss>'
+        resp = self.resp(200, bomb)
+        with mock.patch.object(sources.requests, "get", return_value=resp):
+            with self.assertRaises(Exception) as cm:
+                sources.rss({"url": "http://feed"})
+        self.assertIn("Forbidden", type(cm.exception).__name__)
+
+
+class TestLLMRetries(unittest.TestCase):
+    def test_network_error_is_retried(self):
+        ok = mock.Mock(ok=True, status_code=200)
+        ok.json.return_value = {"candidates": [{"content": {"parts": [{"text": "[]"}]}}]}
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k", "GEMINI_MODEL": "m"}), \
+                mock.patch.object(llm.requests, "post", side_effect=[requests.Timeout(), ok]) as p, \
+                mock.patch.object(llm.time, "sleep"):
+            self.assertEqual(llm.generate_json("p"), [])
+        self.assertEqual(p.call_count, 2)
 
 
 class TestScorer(unittest.TestCase):
@@ -155,6 +206,10 @@ class TestScorer(unittest.TestCase):
         with mock.patch.object(scorer, "BATCH", 1), mock.patch.object(llm, "generate_json", fake):
             with self.assertRaisesRegex(RuntimeError, "403"):
                 scorer.score([a, b], {})
+
+    def test_prompt_marks_postings_untrusted(self):
+        p = scorer.prompt_for([job("http://a")], {"candidate": {}})
+        self.assertIn("untrusted", p)
 
     def test_parse_clamps_and_ignores_bad_rows(self):
         a = job("http://a")

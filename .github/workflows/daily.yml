@@ -8,12 +8,19 @@ on:
 permissions:
   contents: write   # lets the job commit state/seen.json back
 
+concurrency:
+  group: daily-job-alert
+  cancel-in-progress: false
+
 jobs:
   alert:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
@@ -51,4 +58,4 @@ jobs:
           git config user.name "job-alert bot"
           git config user.email "actions@users.noreply.github.com"
           git add state/seen.json
-          git diff --cached --quiet || (git commit -m "update seen postings" && git push)
+          git diff --cached --quiet || (git commit -m "update seen postings" && git pull --rebase -q && git push)

@@ -15,7 +15,13 @@ def generate_json(prompt, retries=3):
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}}
     for attempt in range(retries):
-        r = requests.post(URL.format(model=model), json=body, headers={"x-goog-api-key": key}, timeout=60)
+        try:
+            r = requests.post(URL.format(model=model), json=body, headers={"x-goog-api-key": key}, timeout=60)
+        except (requests.ConnectionError, requests.Timeout):
+            if attempt < retries - 1:
+                time.sleep(2 ** (attempt + 1))
+                continue
+            raise
         if r.status_code in (429, 500, 503) and attempt < retries - 1:
             time.sleep(2 ** (attempt + 1))
             continue
