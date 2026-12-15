@@ -1,8 +1,8 @@
 {
   "candidate": {
-    "summary": "EDIT ME: 2-3 plain sentences about you, e.g. degree, year, what you want to learn.",
+    "summary": "Computer Science student at Adelaide University (AI and Machine Learning major, scholarship, finishing Dec 2027). I built a RAG chatbot with a 40 question evaluation set, a read only MCP server over SQL, and a machine learning study of 36,731 South Australian crashes. I want an internship in data, AI or machine learning where I can keep building and testing real systems.",
     "target_roles": ["data analyst intern", "AI intern", "machine learning intern", "data science intern"],
-    "skills": ["Python", "SQL", "Excel"],
+    "skills": ["Python", "SQL", "C++", "TypeScript", "scikit-learn", "RAG", "Excel", "Git"],
     "location_preference": "remote or Australia",
     "avoid": ["senior", "10+ years", "security clearance"]
   },
