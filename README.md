@@ -111,6 +111,8 @@ To add a source, write a fetcher in `sources.py` and add an entry to `profile.js
 - Scores are only as good as the profile text and the first 600 characters of each posting.
 - n8n remembers seen postings only while the workflow is active. The Python version keeps them in `state/seen.json` and the Action commits that file back.
 
+Safety, terms and data notes: [docs/SAFETY.md](docs/SAFETY.md).
+
 ## Licence
 
 MIT
